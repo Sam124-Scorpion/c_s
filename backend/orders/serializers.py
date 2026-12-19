@@ -8,6 +8,15 @@ from products.models import Cake
 from .models import Order, OrderItem
 from .email import send_order_confirmation_email
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+
+
+
+
 class AdminOrderItemSerializer(serializers.ModelSerializer):
     cake_name = serializers.CharField(source='cake.name', read_only=True)
 
@@ -215,8 +224,16 @@ class CustomerOrderCreateSerializer(serializers.Serializer):
             # Empty the customer's cart.
             cart.items.all().delete()
 
+                # Send confirmation email for COD orders.
         if payment_method == 'cod':
-            send_order_confirmation_email(order)
+            try:
+                send_order_confirmation_email(order)
+
+            except Exception:
+                logger.exception(
+                    "Confirmation email failed for order #%s",
+                    order.id,
+                )
 
         return order
 

@@ -1,6 +1,8 @@
+import logging
+import requests
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 
+logger = logging.getLogger(__name__)
 
 def send_order_confirmation_email(order):
     user = order.user
@@ -183,13 +185,52 @@ Cake Shop
 </body>
 </html>
 """
+    # Brevo API headers
+    headers = {
+        "accept": "application/json",
+        "api-key": settings.BREVO_API_KEY,
+        "content-type": "application/json",
+    }
 
-    email = EmailMultiAlternatives(
-        subject=subject,
-        body=text_content,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[user.email],
-    )
+    # Email details
+    payload = {
+        "sender": {
+            "name": settings.BREVO_SENDER_NAME,
+            "email": settings.BREVO_SENDER_EMAIL,
+        },
+        "to": [
+            {
+                "email": user.email,
+                "name": user.first_name or user.username,
+            }
+        ],
+        "subject": subject,
+        "htmlContent": html_content,
+        "textContent": text_content,
+    }
 
-    email.attach_alternative(html_content, "text/html")
-    email.send()
+    try:
+        response = requests.post(
+            settings.BREVO_API_URL,
+            headers=headers,
+            json=payload,
+            timeout=(3, 7),
+        )
+
+        response.raise_for_status()
+
+        logger.info(
+            "Confirmation email accepted by Brevo for order #%s",
+            order.id,
+        )
+
+        return True
+
+    except requests.exceptions.RequestException as error:
+        logger.error(
+            "Email failed for order #%s: %s",
+            order.id,
+            error,
+        )
+
+        return False
