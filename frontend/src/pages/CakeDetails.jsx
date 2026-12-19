@@ -38,7 +38,7 @@ function CakeDetails() {
           {cake.stock > 0 ? `${cake.stock} available` : 'Currently out of stock'}
         </p>
         <Link className="button button-primary" to="/catalogue">Browse more cakes</Link>
-        <p className="detail-hint">Cart and ordering services are not connected yet.</p>
+        <p className="detail-hint">Cart and ordering services are available you can access services via Login or Sign in</p>
       </div>
     </section>
   )
