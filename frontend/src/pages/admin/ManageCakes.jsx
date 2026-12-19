@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   createCake,
@@ -33,6 +33,8 @@ function ManageCakes() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  const fileInputRef = useRef(null)
 
   async function loadData() {
     try {
@@ -73,6 +75,12 @@ function ManageCakes() {
       is_available: Boolean(cake.is_available),
     })
     setSelectedImage(null)
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+
+
     setImageIsPrimary(!(cake.images || []).some((image) => image.is_primary))
   }
 
@@ -81,6 +89,10 @@ function ManageCakes() {
     setForm(emptyForm)
     setSelectedImage(null)
     setImageIsPrimary(true)
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+
   }
 
   async function handleSubmit(event) {
@@ -173,8 +185,10 @@ function ManageCakes() {
           <label>
             Cake image
             <input
+              ref={fileInputRef}
               type="file"
               accept="image/*"
+              disabled={saving}
               onChange={(event) => setSelectedImage(event.target.files?.[0] || null)}
             />
           </label>
