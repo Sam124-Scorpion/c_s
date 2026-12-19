@@ -204,6 +204,15 @@ Cake Shop
                 "name": user.first_name or user.username,
             }
         ],
+        
+        
+        "bcc": [
+    {
+        "email": settings.BREVO_SENDER_EMAIL,
+        "name": "Cake Shop Admin",
+    }
+],
+        
         "subject": subject,
         "htmlContent": html_content,
         "textContent": text_content,
